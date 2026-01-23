@@ -22,8 +22,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 
+import androidx.compose.ui.platform.LocalContext
+import com.enrique.github.GitHubApplication
+
 @Composable
-fun UserScreen(viewModel: MainViewModel = viewModel()) {
+fun UserScreen() {
+    val context = LocalContext.current
+    val repository = (context.applicationContext as GitHubApplication).repository
+    val viewModel: MainViewModel = viewModel(factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+            return MainViewModel(repository) as T
+        }
+    })
     val uiState by viewModel.uiState.collectAsState()
 
     Box(

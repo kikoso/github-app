@@ -14,20 +14,18 @@ sealed class UserUiState {
     data class Error(val message: String) : UserUiState()
 }
 
-class MainViewModel : ViewModel() {
+class MainViewModel(private val repository: GitHubRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UserUiState>(UserUiState.Loading)
     val uiState: StateFlow<UserUiState> = _uiState
-
-    private val gitHubService = GitHubService.create()
 
     fun fetchUser(user: String) {
         viewModelScope.launch {
             _uiState.value = UserUiState.Loading
             try {
                 coroutineScope {
-                    val userDeferred = async { gitHubService.getUser(user) }
-                    val reposDeferred = async { gitHubService.getRepos(user) }
+                    val userDeferred = async { repository.getUser(user) }
+                    val reposDeferred = async { repository.getRepos(user) }
                     val fetchedUser = userDeferred.await()
                     val fetchedRepos = reposDeferred.await()
                     _uiState.value = UserUiState.Success(fetchedUser, fetchedRepos)
